@@ -25,12 +25,15 @@ Two findings change the V4 design (details in §7):
 
 Recounted directly from `applications.csv` on 2026-12-10 — not copied from the README.
 
+**The ledger is live.** It grew from 9,941 to 10,017 rows *while this audit was running* (V2 is still applying). All numbers below are from the frozen snapshot at `tests/fixtures/v2/` in the V4 repo, which is what the golden test asserts against.
+
 | Metric | Value |
 |---|---|
-| Total logged rows | **9,941** |
-| Timestamp range | 2026-12-06T00:10 → 2026-12-10T09:10 |
-| **Submitted (confirmed)** | **1,904** |
+| Total logged rows | **10,017** |
+| Timestamp range | 2026-12-06T00:10 → 2026-12-10T09:10+ |
+| **Submitted (confirmed)** | **1,918** |
 | Duplicate submitted `(platform, job_id)` pairs | **0** |
+| Dry runs (not applications) | 26 |
 | Total attempted (non-dry-run) | ~9,900 |
 
 ### Submissions by platform
@@ -165,10 +168,10 @@ Per spec §4. This is what the code and the data actually support today — not 
 
 | Asset | Path | Size | Disposition |
 |---|---|---|---|
-| Application ledger | `applications.csv` | 9,941 rows / 3.1 MB | Import → `applications` + `applicationEvents`; becomes dedup ground truth |
-| Answer bank | `answers.json` | 204 Q&A, 0 blank | Import → `answers` |
+| Application ledger | `applications.csv` | 10,017 rows / 3.1 MB | Import → `applications` + `applicationEvents`; becomes dedup ground truth |
+| Answer bank | `answers.json` | 204 entries → **201 unique rules** after normalisation (3 case/whitespace duplicates: "Desired Salary"/"Desired salary", trailing-space "Legal Address", two casings of the US-citizenship question) | Import → `answers` |
 | Answer mirror | `extension/answers.json` | 37 KB | Redundant; ignore |
-| Unknown questions | `logs/unknown_questions.json` | 431 entries | Import → `unknownQuestions` (status: unresolved) |
+| Unknown questions | `logs/unknown_questions.json` | 462 entries: 204 resolved (duplicating the bank) + **258 genuinely unanswered** | Import → `unknownQuestions` (status: OPEN) |
 | Processed job IDs | `queue_state.json` | 1,904 ids across 5 keys | Import → dedup ledger (prevents re-applying) |
 | Wellfound queue | `queue/wellfound.jsonl` | 5,721 lines | Import → `jobs` (status DISCOVERED) |
 | ATS overflow queue | `queue/ats_overflow.jsonl` | 1,157 lines | Import → `jobs` (status QUEUED) |
@@ -233,9 +236,9 @@ There is no `.git` in either project. Phase 0 of V4 must snapshot V2 (and initia
 
 | Phase | Deliverable | Est. |
 |---|---|---|
-| **0 — Safety net** | git init, V2 snapshot tag, V4 repo scaffold, WXT+React19+TS strict builds, Vitest green | 0.5 day |
+| **0 — Safety net** | git init, V2 snapshot, V4 repo scaffold, TS strict + WXT + React 19 + Vitest | 0.5 day — **done** |
 | **1 — Audit** | ✅ this document | done |
-| **2 — Schema & data layer** | Zod types, Dexie stores, migrations, CSV/JSON importers, export | 2 days |
+| **2 — Schema & data layer** | Zod types, Dexie stores, V2 importers (ledger, answers, queues, profile), 5-layer dedupe | 2 days — **done, 102 tests green** |
 | **3 — Intelligence** | profile + provenance, resume selector, 4-tier answer engine, trap detector, eligibility, dedupe | 3 days |
 | **4 — Orchestration** | state machine, workers, quotas, alarms, recovery, PANIC STOP | 2 days |
 | **5 — Platform drivers** | ZipRecruiter → MyGreenhouse → Wellfound → Greenhouse/Workable/Lever/Ashby → overflow router | 5 days |

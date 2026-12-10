@@ -2,7 +2,10 @@
 
 Status values: `NOT_STARTED` · `IN_PROGRESS` · `IMPLEMENTED` · `TESTED` · `VERIFIED_IN_PRODUCTION`
 
-Last updated: 2026-12-10 (Phase 1 close)
+Last updated: 2026-12-10 (Phase 2 close)
+
+**Evidence for every `TESTED` row:** `npx vitest run` → 8 files, **102 tests passing**.
+`npx tsc --noEmit` clean. `npx wxt build` → 330 kB MV3 bundle.
 
 ---
 
@@ -11,77 +14,82 @@ Last updated: 2026-12-10 (Phase 1 close)
 | Capability | Status | Notes |
 |---|---|---|
 | V2 snapshot backup | VERIFIED | 240 files, all data assets verified present |
-| V4 repo + git | IN_PROGRESS | git init + initial commit |
-| TypeScript strict / WXT / React 19 build | NOT_STARTED | Phase 2 |
-| Node 22 pin (Volta) | NOT_STARTED | Phase 2 |
+| V4 repo + git | VERIFIED | initialised, Phase 1 committed |
+| Node 22 pin (Volta) | VERIFIED | 22.20.0 activated for the project |
+| TypeScript strict | VERIFIED | `tsc --noEmit` clean |
+| WXT + React 19 + Tailwind 4 build | VERIFIED | `wxt build` produces working MV3 bundle |
+| Vitest harness | VERIFIED | fake-indexeddb wired |
 
 ## 1. Data layer
 
-| Capability | Status |
-|---|---|
-| Zod schemas for all 14 stores | NOT_STARTED |
-| Dexie stores + migrations | NOT_STARTED |
-| V2 import: applications.csv (9,941 rows) | NOT_STARTED |
-| V2 import: answers.json (204) | NOT_STARTED |
-| V2 import: unknown_questions.json (431) | NOT_STARTED |
-| V2 import: queue_state.json (1,904 ids) | NOT_STARTED |
-| V2 import: queue/*.jsonl (6,885 lines) | NOT_STARTED |
-| Export CSV / JSON / snapshot | NOT_STARTED |
-| Backup + restore | NOT_STARTED |
+| Capability | Status | Notes |
+|---|---|---|
+| Zod schemas for all 14 stores | TESTED | profiles, profileFacts, resumes, resumeVersions, answers, unknownQuestions, jobs, queue, applications, applicationEvents, platforms, settings, executionSessions, errorRecords |
+| Dexie stores + indexes | TESTED | indexed on the queries the engine actually makes |
+| V2 import: applications.csv | TESTED | 10,017 rows → 1,918 SUBMITTED, 933 overflow, 26 ignored, every row accounted |
+| V2 import: answers.json | TESTED | 204 entries → 201 unique rules, 3 collisions reported not hidden |
+| V2 import: unknown_questions.json | TESTED | 258 OPEN triage items |
+| V2 import: queue_state.json | TESTED | 2,066 processed ids into the ledger |
+| V2 import: queue/*.jsonl | TESTED | 6,000+ job records with valid fingerprints |
+| V2 import: profile.json | TESTED | imported unverified, contradictions preserved |
+| Import idempotency | TESTED | re-run leaves store counts identical |
+| Export CSV / JSON / snapshot | NOT_STARTED | Phase 9 |
+| Backup + restore | NOT_STARTED | Phase 9 |
 
 ## 2. Intelligence
 
-| Capability | Status |
-|---|---|
-| Profile with per-fact provenance | NOT_STARTED |
-| Resume library + scored selector | NOT_STARTED |
-| Answer engine Tier 1 (exact/normalized) | NOT_STARTED |
-| Answer engine Tier 2 (fuzzy >0.85) | NOT_STARTED |
-| Answer engine Tier 3 (semantic taxonomy) | NOT_STARTED |
-| Answer engine Tier 4 (grounded AI) | NOT_STARTED |
-| Confidence levels HIGH/MEDIUM/LOW/UNKNOWN | NOT_STARTED |
-| Anti-automation honeypot detector | NOT_STARTED |
-| Eligibility gate + hard blockers | NOT_STARTED |
-| 5-layer deduplication | NOT_STARTED |
+| Capability | Status | Notes |
+|---|---|---|
+| 5-layer deduplication | TESTED | platform+id, canonical URL, company+title, fingerprint, ledger |
+| Profile with per-fact provenance | TESTED | every fact `verified: false` until confirmed |
+| V2 contradiction detection | TESTED | location, salary, work-auth, experience conflicts surfaced |
+| Answer engine Tier 1 (exact/normalized) | NOT_STARTED | Phase 3 |
+| Answer engine Tier 2 (fuzzy >0.85) | NOT_STARTED | Phase 3 |
+| Answer engine Tier 3 (semantic taxonomy) | NOT_STARTED | Phase 3 — intent inference only so far |
+| Answer engine Tier 4 (grounded AI) | NOT_STARTED | Phase 3 |
+| Confidence levels HIGH/MEDIUM/LOW/UNKNOWN | IMPLEMENTED | schema enforced; engine not wired |
+| Sensitive-question flagging | TESTED | gender/race/veteran/disability/pronouns never auto-applied |
+| Anti-automation honeypot detector | NOT_STARTED | Phase 3 — must land before Tier 4 |
+| Resume library + scored selector | NOT_STARTED | Phase 3 |
+| Eligibility gate + hard blockers | NOT_STARTED | Phase 3 |
 
 ## 3. Orchestration
 
-| Capability | Status |
-|---|---|
-| Application state machine (16 states) | NOT_STARTED |
-| Durable queue in IndexedDB | NOT_STARTED |
-| Independent platform workers | NOT_STARTED |
-| Per-worker throttle + quotas | NOT_STARTED |
-| Exponential backoff + jitter | NOT_STARTED |
-| Chrome alarms recovery | NOT_STARTED |
-| Global PANIC STOP | NOT_STARTED |
-| Login-status detection | NOT_STARTED |
+| Capability | Status | Notes |
+|---|---|---|
+| Application state machine (22 states) | TESTED | illegal edges rejected; SUBMITTED unreachable without confirmation check |
+| Durable queue in IndexedDB | IMPLEMENTED | schema complete, scheduler in Phase 4 |
+| Independent platform workers | NOT_STARTED | Phase 4 |
+| Per-worker throttle + quotas | NOT_STARTED | Phase 4 |
+| Exponential backoff + jitter | NOT_STARTED | Phase 4 |
+| Chrome alarms recovery | IMPLEMENTED | alarm registered in service worker; reconciler in Phase 4 |
+| Global PANIC STOP | NOT_STARTED | Phase 4 |
+| Login-status detection | NOT_STARTED | Phase 5 |
 
 ## 4. Platform adapters
 
 | Platform | Target class | Status |
 |---|---|---|
-| ZipRecruiter | FULL_AUTO | NOT_STARTED |
+| ZipRecruiter | FULL_AUTO | NOT_STARTED (Phase 5, first) |
 | MyGreenhouse | FULL_AUTO | NOT_STARTED |
-| Wellfound | FULL_AUTO (quota-guarded) | NOT_STARTED |
 | Greenhouse (direct) | FULL_AUTO | NOT_STARTED |
 | Workable (direct) | FULL_AUTO | NOT_STARTED |
+| ATS overflow router | — | IMPLEMENTED (933 jobs imported, typed by ATS) |
+| Wellfound | FULL_AUTO (quota-guarded) | NOT_STARTED (Phase 5, after first four) |
 | Lever (direct) | ASSISTED | NOT_STARTED |
 | Ashby (direct) | ASSISTED | NOT_STARTED |
-| ATS overflow router | — | NOT_STARTED |
-| Public ATS JSON boards | — | NOT_STARTED |
 | Indeed | ASSISTED | NOT_STARTED |
 | Dice | DISCOVERY_ONLY | NOT_STARTED |
 | Built In | DISCOVERY_ONLY | NOT_STARTED |
 | LinkedIn | DISCOVERY_ONLY | NOT_STARTED |
 | Upwork / Freelancer | BLOCKED (paid) | NOT_STARTED |
-| Platform registry + capability classes | — | NOT_STARTED |
+| Platform registry + capability classes | IMPLEMENTED | schema + enum; registry table in Phase 5 |
 
 ## 5. Application engine
 
 | Capability | Status |
 |---|---|
-| Field discovery + label extraction | NOT_STARTED |
+| Field discovery + label extraction | NOT_STARTED (Phase 6) |
 | Text/email/tel/number/date/textarea | NOT_STARTED |
 | Native select + React-Select | NOT_STARTED |
 | Custom dropdown / combobox | NOT_STARTED |
@@ -89,28 +97,28 @@ Last updated: 2026-12-10 (Phase 1 close)
 | File upload + verification | NOT_STARTED |
 | Multi-step + conditional forms | NOT_STARTED |
 | Pre-submit validation | NOT_STARTED |
-| Confirmation proof (SUBMITTED vs UNKNOWN_RESULT) | NOT_STARTED |
+| Confirmation proof (SUBMITTED vs UNKNOWN_RESULT) | IMPLEMENTED (state machine enforces it) |
 
 ## 6. Interface
 
 | Capability | Status |
 |---|---|
-| Side panel Mission Control | NOT_STARTED |
-| Dashboard: Overview | NOT_STARTED |
-| Dashboard: Platform Manager | NOT_STARTED |
-| Dashboard: Discovery / Queue / Ledger | NOT_STARTED |
-| Dashboard: Profile / Resumes / Answers / Unknown | NOT_STARTED |
-| Dashboard: Settings / AI providers / Analytics / Logs / Import-Export | NOT_STARTED |
+| Side panel shell reading live DB counts | IMPLEMENTED |
+| Side panel Mission Control (full) | NOT_STARTED (Phase 7) |
+| Dashboard: 15 sections | NOT_STARTED (Phase 7) |
+| Profile Review screen (blocks live until confirmed) | NOT_STARTED (Phase 7) |
 
 ## 7. Quality gates
 
 | Capability | Status |
 |---|---|
-| Unit test suite | NOT_STARTED |
+| Unit test suite | TESTED (102) |
+| Golden regression vs real V2 data | TESTED |
+| Integration: V2 data → IndexedDB → dedupe blocks re-apply | TESTED |
 | Integration tests per adapter | NOT_STARTED |
 | E2E: dry-run never submits | NOT_STARTED |
 | E2E: restart recovery | NOT_STARTED |
 | E2E: analytics match database | NOT_STARTED |
 | Platform verification matrix | NOT_STARTED |
-| Production build | NOT_STARTED |
-| Documentation | NOT_STARTED |
+| Production build | VERIFIED (builds; not yet load-tested in Chrome) |
+| Documentation | IN_PROGRESS |
