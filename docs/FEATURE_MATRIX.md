@@ -2,10 +2,10 @@
 
 Status values: `NOT_STARTED` · `IN_PROGRESS` · `IMPLEMENTED` · `TESTED` · `VERIFIED_IN_PRODUCTION`
 
-Last updated: 2026-12-10 (Phase 3 close)
+Last updated: 2026-12-10 (Phase 4 close)
 
-**Evidence for every `TESTED` row:** `npx vitest run` → 14 files, **203 tests passing**.
-`npx tsc --noEmit` clean. `npx wxt build` → 332 kB MV3 bundle.
+**Evidence for every `TESTED` row:** `npx vitest run` → 18 files, **265 tests passing**.
+`npx tsc --noEmit` clean. `npx wxt build` → 526 kB MV3 bundle.
 
 ---
 
@@ -60,13 +60,18 @@ Last updated: 2026-12-10 (Phase 3 close)
 | Capability | Status | Notes |
 |---|---|---|
 | Application state machine (22 states) | TESTED | illegal edges rejected; SUBMITTED unreachable without confirmation check |
-| Durable queue in IndexedDB | IMPLEMENTED | schema complete, scheduler in Phase 4 |
-| Independent platform workers | NOT_STARTED | Phase 4 |
-| Per-worker throttle + quotas | NOT_STARTED | Phase 4 |
-| Exponential backoff + jitter | NOT_STARTED | Phase 4 |
-| Chrome alarms recovery | IMPLEMENTED | alarm registered in service worker; reconciler in Phase 4 |
-| Global PANIC STOP | NOT_STARTED | Phase 4 |
-| Login-status detection | NOT_STARTED | Phase 5 |
+| Transition guard + audit event | TESTED | record + event written in one transaction, monotonic `seq` |
+| Durable queue in IndexedDB | TESTED | transactional claim; no double-claim; priority then FIFO |
+| Independent platform workers | TESTED | one worker per platform; failure isolated to one application |
+| Per-worker throttle + quotas | TESTED | hourly/daily windows, per-platform, seedable from ledger |
+| Exponential backoff + jitter | TESTED | bounded, monotonic, never zero |
+| Retry policy | TESTED | CAPTCHA and UNKNOWN_RESULT never auto-retried |
+| Cancel-safe dry run | TESTED | a dry-run worker cannot reach SUBMITTED |
+| Crash recovery | TESTED | pre-submit requeued; post-submit UNKNOWN_RESULT |
+| Chrome alarms recovery | IMPLEMENTED | wired in the service worker on a 5-minute alarm |
+| Global PANIC STOP | TESTED | durable in `meta`, survives eviction, blocks before first claim |
+| Analytics from the ledger | TESTED | discovered/eligible/attempted/submitted/confirmed kept distinct |
+| Login-status detection | NOT_STARTED | Phase 5, per platform |
 
 ## 4. Platform adapters
 

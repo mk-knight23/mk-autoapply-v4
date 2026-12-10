@@ -120,6 +120,8 @@ export const applicationEventSchema = z.object({
   evidence: z.string().default(''),
   sessionId: z.string().nullable().default(null),
   attempt: z.number().int().nonnegative().default(0),
+  /** Per-application monotonic order; the event log's source of truth for recency. */
+  seq: z.number().int().nonnegative().default(0),
 });
 export type ApplicationEvent = z.infer<typeof applicationEventSchema>;
 

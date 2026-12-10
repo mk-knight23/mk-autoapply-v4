@@ -197,6 +197,7 @@ export function importV2Applications(table: CsvTable): V2ApplicationImport {
       evidence: 'imported from V2 applications.csv',
       sessionId: null,
       attempt: 1,
+      seq: 1,
     });
 
     if (submitted) submittedKeys.push({ platform, platformJobId });

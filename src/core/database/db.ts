@@ -61,7 +61,7 @@ export function createDb(name: string = DB_NAME): AutoApplyDB {
     queue: 'id, applicationId, platform, state, notBefore, [state+notBefore]',
     applications:
       'id, jobId, platform, state, fingerprint, submittedAt, dryRun, url, applyUrl, companyNorm, titleNorm, [platform+platformJobId], [state+platform]',
-    applicationEvents: 'id, applicationId, at, [applicationId+at], to',
+    applicationEvents: 'id, applicationId, at, to, seq, [applicationId+at], [applicationId+seq]',
     platforms: 'id, kind, capability, status, enabled',
     settings: 'id',
     executionSessions: 'id, startedAt',
