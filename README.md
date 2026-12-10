@@ -3,19 +3,24 @@
 Universal job discovery and mass-application operating system. Chrome-native (Manifest V3),
 TypeScript, React 19, IndexedDB. No Python, Selenium, or Playwright in the production runtime.
 
-**Current phase:** Phase 2 complete — data layer, V2 migration and dedupe verified by 102 tests.
+**Current phase:** Phase 3 complete — intelligence layer verified by 203 tests.
 
 ## Verified so far
 
 ```
-npx vitest run    → 8 files, 102 tests passing
+npx vitest run    → 14 files, 203 tests passing
 npx tsc --noEmit  → clean
-npx wxt build     → .output/chrome-mv3, 330 kB
+npx wxt build     → .output/chrome-mv3, 332 kB
 ```
 
 The V2 ledger imports losslessly: **1,918 confirmed submissions**, 2,066 processed ids in the
 dedupe ledger, 933 offsite-ATS listings reclaimed as dispatchable jobs, 258 unresolved
 screening questions promoted to a triage queue — and zero duplicate records on re-import.
+
+The answer engine covers **24.8%** of the real 848-question corpus from the imported bank,
+rising to **34.0%** once profile facts are confirmed. The trap detector catches both
+anti-automation honeypots in that corpus with **zero false positives**. See
+[`docs/ANSWER_COVERAGE.md`](docs/ANSWER_COVERAGE.md).
 
 ## Documents
 

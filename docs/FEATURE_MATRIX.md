@@ -2,10 +2,10 @@
 
 Status values: `NOT_STARTED` · `IN_PROGRESS` · `IMPLEMENTED` · `TESTED` · `VERIFIED_IN_PRODUCTION`
 
-Last updated: 2026-12-10 (Phase 2 close)
+Last updated: 2026-12-10 (Phase 3 close)
 
-**Evidence for every `TESTED` row:** `npx vitest run` → 8 files, **102 tests passing**.
-`npx tsc --noEmit` clean. `npx wxt build` → 330 kB MV3 bundle.
+**Evidence for every `TESTED` row:** `npx vitest run` → 14 files, **203 tests passing**.
+`npx tsc --noEmit` clean. `npx wxt build` → 332 kB MV3 bundle.
 
 ---
 
@@ -43,15 +43,17 @@ Last updated: 2026-12-10 (Phase 2 close)
 | 5-layer deduplication | TESTED | platform+id, canonical URL, company+title, fingerprint, ledger |
 | Profile with per-fact provenance | TESTED | every fact `verified: false` until confirmed |
 | V2 contradiction detection | TESTED | location, salary, work-auth, experience conflicts surfaced |
-| Answer engine Tier 1 (exact/normalized) | NOT_STARTED | Phase 3 |
-| Answer engine Tier 2 (fuzzy >0.85) | NOT_STARTED | Phase 3 |
-| Answer engine Tier 3 (semantic taxonomy) | NOT_STARTED | Phase 3 — intent inference only so far |
-| Answer engine Tier 4 (grounded AI) | NOT_STARTED | Phase 3 |
-| Confidence levels HIGH/MEDIUM/LOW/UNKNOWN | IMPLEMENTED | schema enforced; engine not wired |
-| Sensitive-question flagging | TESTED | gender/race/veteran/disability/pronouns never auto-applied |
-| Anti-automation honeypot detector | NOT_STARTED | Phase 3 — must land before Tier 4 |
-| Resume library + scored selector | NOT_STARTED | Phase 3 |
-| Eligibility gate + hard blockers | NOT_STARTED | Phase 3 |
+| Profile confirmation gate | TESTED | unverified facts unreadable by the answer engine |
+| Anti-automation honeypot detector | TESTED | 2 real traps caught, 0 false positives across 848 real questions |
+| Answer engine Tier 1 (exact/normalized) | TESTED | 204 corpus matches |
+| Answer engine Tier 2 (fuzzy >0.85) | TESTED | 6 matches — published manuals are stricter than they look |
+| Answer engine Tier 3 (semantic taxonomy) | TESTED | +78 answers once facts confirmed |
+| Skill-specific experience guard | TESTED | refuses "years with Rust" without a per-skill fact |
+| Answer engine Tier 4 (grounded AI) | NOT_STARTED | Phase 3b — must stay suggest-only |
+| Confidence levels HIGH/MEDIUM/LOW/UNKNOWN | TESTED | enforced per tier |
+| Sensitive-question handling | TESTED | derived answers blocked; explicit banked answers allowed |
+| Resume library + scored selector | TESTED | category weighting, deterministic tie-break |
+| Eligibility gate + hard blockers | TESTED | queue-eligible kept separate from live-blocked |
 
 ## 3. Orchestration
 
