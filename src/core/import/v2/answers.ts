@@ -12,7 +12,10 @@
  * without explicit user action (spec §8).
  */
 import { normalizeQuestion, fnv1a64 } from '../../dedupe/normalize';
+import { inferIntent } from '../../intelligence/intent';
 import type { Answer, UnknownQuestion } from '../../schemas/resume';
+
+export { inferIntent };
 
 const SENSITIVE_PATTERNS = [
   /\bgender\b/, /\bsex\b/, /\brace\b/, /\bethnic/, /\bhispanic\b/, /\bpronoun/,
@@ -24,42 +27,6 @@ export const isSensitiveQuestion = (question: string): boolean => {
   const q = question.toLowerCase();
   return SENSITIVE_PATTERNS.some((re) => re.test(q));
 };
-
-/** Infer which intent bucket a question belongs to. Keeps parity with V2's 34 regexes. */
-const INTENT_RULES: [RegExp, string][] = [
-  [/\b(desired salary|expected salary|salary expectation|compensation|salary range|total comp|expected compensation)/, 'salary.expected'],
-  [/\b(hourly rate|per hour|\/hr|w2 rate)/, 'salary.hourly'],
-  [/\b(when can you start|available to start|start date|notice period|earliest start)/, 'availability.start'],
-  [/\bsponsor/, 'auth.sponsorship'],
-  [/\bvisa\b/, 'auth.visa'],
-  [/\b(authorized|legally able|right to work|eligible to work)/, 'auth.work'],
-  [/\b(relocat)/, 'availability.relocation'],
-  [/\b(remote|work from home)/, 'availability.remote'],
-  [/\b(years of|how many years)/, 'experience.years'],
-  [/\b(linkedin)/, 'link.linkedin'],
-  [/\b(github)/, 'link.github'],
-  [/\b(portfolio|personal website)/, 'link.portfolio'],
-  [/\b(highest.*education|degree)/, 'education.level'],
-  [/\b(university|college|undergraduate institution)/, 'education.institution'],
-  [/\b(certification)/, 'education.certification'],
-  [/\b(how did you hear|where did you hear|find out about)/, 'referral.source'],
-  [/\b(referred|referral)/, 'referral.employee'],
-  [/\b(18 years|at least 18)/, 'age.minimum'],
-  [/\b(clearance)/, 'clearance.level'],
-  [/\b(contractor|b2b)/, 'availability.contract'],
-  [/\b(time ?zone)/, 'availability.timezone'],
-  [/\b(government employee|current or former employee)/, 'history.government'],
-  [/\b(non-?compete|restrictive covenant)/, 'legal.noncompete'],
-  [/\b(travel)/, 'availability.travel'],
-  [/\b(citizenship|nationality|country)/, 'identity.country'],
-  [/\b(language)/, 'skills.language'],
-];
-
-export function inferIntent(question: string): string {
-  const q = question.toLowerCase();
-  for (const [re, intent] of INTENT_RULES) if (re.test(q)) return intent;
-  return 'uncategorized';
-}
 
 export const answerId = (questionNorm: string) => `ans:${fnv1a64(questionNorm)}`;
 export const unknownId = (questionNorm: string) => `uq:${fnv1a64(questionNorm)}`;
