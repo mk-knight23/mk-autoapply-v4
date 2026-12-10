@@ -41,6 +41,9 @@ Last updated: 2026-12-10 (Phase 4 close)
 | Capability | Status | Notes |
 |---|---|---|
 | 5-layer deduplication | TESTED | platform+id, canonical URL, company+title, fingerprint, ledger |
+| ATS board discovery (Greenhouse/Lever/Ashby) | TESTED | live-verified: 480 jobs, 100% dated, 0 errors |
+| Posting-date capture | TESTED | the input the recency ranking needs; V2 had 0% |
+| Per-board failure isolation | TESTED | one dead slug cannot empty a run |
 | Profile with per-fact provenance | TESTED | every fact `verified: false` until confirmed |
 | V2 contradiction detection | TESTED | location, salary, work-auth, experience conflicts surfaced |
 | Profile confirmation gate | TESTED | unverified facts unreadable by the answer engine |

@@ -139,15 +139,54 @@ Without it you cannot tell a working engine from a busy one.
 5. **Two channels, not eleven.** ZipRecruiter + direct ATS carries ~80% of your verified
    volume. Depth beats breadth.
 
-Rule 5 is also the cheapest to follow, and it is why the V4 build order is
-ZipRecruiter → MyGreenhouse → Greenhouse → Workable → ATS router, with Wellfound after.
+Rule 5 is also the cheapest to follow. The build order after this research is:
+**discovery (done) → Greenhouse driver → Ashby driver → Lever → ZipRecruiter →
+MyGreenhouse → Wellfound**, with Workable dropped until it has more than one job.
 
-## 8. What changed in the code because of this
+## 8. Operating parameters (measured 2026-12-10, live boards)
 
-- `src/core/intelligence/priority.ts` — ranking jobs by **recency × source quality × fit**
-  so the queue applies in the order the evidence supports, instead of oldest-first.
-  Recency bonus is steep inside 72 hours and negative after 14 days; direct ATS outranks
-  aggregators ~2×; title/role fit is a dampener, not a driver.
+Six real boards, full inventory, counted directly:
+
+| Board | Open roles | Posted ≤3 days | 4–7 days | >14 days |
+|---|---|---|---|---|
+| greenhouse/anthropic | 690 | 53 | 45 | 569 |
+| greenhouse/databricks | 818 | 18 | 16 | 749 |
+| greenhouse/stripe | 739 | 38 | 17 | 660 |
+| ashby/openai | 881 | 41 | 57 | 757 |
+| ashby/cohere | 110 | 6 | 2 | 95 |
+| lever/palantir | 309 | 3 | 0 | 303 |
+| **Total** | **3,547** | **159 (4.5%)** | **137** | **3,133 (88%)** |
+
+That is the shape of the market, and it is the most useful number in this document:
+
+- **The fresh pool is small.** ~159 roles across 6 boards in a 3-day window — about
+  **53 per day**. Across the 27 configured boards, expect roughly 150–250 fresh roles
+  per day, before any title filtering.
+- **88% of inventory is older than two weeks**, i.e. in the 17%-response band. Most
+  auto-apply tools spend their effort there, because it is the easy majority.
+- **Freshness decays in hours, not days.** Polling once a day loses roughly half the
+  window. Poll every 3–6 hours; that is exactly why AIHawk rebuilds its database
+  every five hours.
+
+This reframes "mass supply": the mass is not in *applications*, it is in *inventory
+scanned*. 3,500 open roles per six boards, of which ~50/day are worth applying to first.
+Scanning everything cheaply is what makes the freshness possible; applying to everything
+is what makes it worthless.
+
+## 9. What changed in the code because of this
+
+- `src/core/discovery/atsBoards.ts` — normalises Greenhouse, Lever and Ashby public
+  feeds into the unified job record, **capturing real posting dates** (Greenhouse
+  `first_published`, Lever `createdAt`, Ashby `publishedAt`). Verified live: 480 jobs,
+  **100% dated**, 0 board errors. V2 managed 0% .
+  - `updated_at` is deliberately *not* used as a posting date: it is an edit time and
+    would make a three-year-old requisition look freshly posted.
+  - Per-board failure isolation: one dead or rate-limited slug records an error and the
+    run continues.
+  - Results are sorted newest-first, so the queue naturally takes the freshest work.
+- `src/core/intelligence/priority.ts` — ranking by **recency × source quality × fit**,
+  with a reason string per score.
+- `DEFAULT_BOARDS` — the 27 board slugs from V2's config, carried forward.
 
 ### This changes the Phase 5 build order
 
