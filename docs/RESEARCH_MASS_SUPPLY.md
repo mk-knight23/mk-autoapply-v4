@@ -200,6 +200,38 @@ The overflow queue is Greenhouse 385, Ashby 378, Lever 68. So the driver order i
 
 That is a correction to my own earlier plan, made on evidence rather than intuition.
 
+## 9. What the forms actually demand (opened live, 2026-12-10)
+
+Three real application forms, read field by field. This is the constraint that decides
+whether "mass apply" is a data-entry problem or an attestation problem.
+
+| Form | Required fields | Blocking for automation |
+|---|---|---|
+| **Anthropic — Applied AI Architect** (Greenhouse) | 30 fields incl. *"Why Anthropic?"*, *"AI Policy for Application"*, *"Have you read Machines of Loving Grace?"*, visa sponsorship, relocation, office attendance 25% | Three personal essays/attestations + CAPTCHA. Not fillable truthfully without the applicant's own words. |
+| **Palantir — American Tech Fellowship** (Lever) | name, email, phone, location, LinkedIn/GitHub/portfolio, office/language checkboxes | Clean and factual — but a US fellowship, so not viable from India. |
+| **Supabase — AI Platform Engineer, Remote Global** (Ashby) | name, email, resume, passport country, country of residence, GitHub, LinkedIn, **"Tell us about your experience working in an async and/or remote environment"** | Genuinely global-eligible and no visa needed — but one required personal essay, plus **Ashby caps a candidate at 3 applications per 60 days per company**. |
+
+### Three conclusions
+
+1. **The bottleneck is essays and attestations, not form fields.** Every high-quality
+   employer asks at least one question whose answer is personal: why us, describe your
+   remote practice, have you read this, declare your AI policy. No crawler fills those.
+2. **Platforms cap mass application themselves.** Ashby: 3 per 60 days per company.
+   LinkedIn: daily Easy Apply limit plus a speed limit. Wellfound: max active
+   applications. A realistic ceiling is tens per day across all platforms — not hundreds.
+   "100 applications right now" is not a thing the market permits.
+3. **A US-centric feed is mostly not viable from India.** Of the roles sampled, most are
+   onsite or region-locked (AMER/EMEA). The viable subset is small: explicitly global
+   remote, or employers who sponsor. Filtering for that is worth more than tenfold volume.
+
+### So the system needs a Tier-4 draft-and-approve loop, not a bigger sprayer
+
+The correct architecture for this is what the audit already called for: generate a
+grounded draft answer from verified profile facts, surface it for one-click approval,
+then let the filler use it. That converts an unanswerable required field into a
+ten-second human decision — which is the only honest way to reach volume at high-quality
+employers.
+
 ## Sources
 
 - QuietHire, *Only 22% of Tech Job Applications Get a Response* (500 applications, Jun 2026)

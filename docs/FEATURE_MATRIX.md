@@ -2,10 +2,11 @@
 
 Status values: `NOT_STARTED` · `IN_PROGRESS` · `IMPLEMENTED` · `TESTED` · `VERIFIED_IN_PRODUCTION`
 
-Last updated: 2026-12-10 (Phase 4 close)
+Last updated: 2026-12-10 (post-cleanup reassessment)
 
-**Evidence for every `TESTED` row:** `npx vitest run` → 18 files, **265 tests passing**.
-`npx tsc --noEmit` clean. `npx wxt build` → 526 kB MV3 bundle.
+**Evidence for every `TESTED` row:** `npx vitest run` → 20 files, **309 tests passing**, 1 file skipped (opt-in live test). `npx tsc --noEmit` clean. `npx wxt build` → 526 kB MV3 bundle.
+
+**Nothing in this matrix has submitted a real application through V4.** Only `VERIFIED_IN_PRODUCTION` would mean that, and nothing carries it yet.
 
 ---
 
