@@ -54,6 +54,7 @@ Last updated: 2026-12-10 (Phase 4 close)
 | Sensitive-question handling | TESTED | derived answers blocked; explicit banked answers allowed |
 | Resume library + scored selector | TESTED | category weighting, deterministic tie-break |
 | Eligibility gate + hard blockers | TESTED | queue-eligible kept separate from live-blocked |
+| Job priority (recency × source × fit) | TESTED | research-driven ordering; explains every score |
 
 ## 3. Orchestration
 
@@ -81,7 +82,7 @@ Last updated: 2026-12-10 (Phase 4 close)
 | MyGreenhouse | FULL_AUTO | NOT_STARTED |
 | Greenhouse (direct) | FULL_AUTO | NOT_STARTED |
 | Workable (direct) | FULL_AUTO | NOT_STARTED |
-| ATS overflow router | — | IMPLEMENTED (933 jobs imported, typed by ATS) |
+| ATS overflow router | — | IMPLEMENTED (1,157 employer links imported and typed; 831 on a supported ATS) |
 | Wellfound | FULL_AUTO (quota-guarded) | NOT_STARTED (Phase 5, after first four) |
 | Lever (direct) | ASSISTED | NOT_STARTED |
 | Ashby (direct) | ASSISTED | NOT_STARTED |

@@ -14,13 +14,18 @@ npx wxt build     → .output/chrome-mv3, 332 kB
 ```
 
 The V2 ledger imports losslessly: **1,918 confirmed submissions**, 2,066 processed ids in the
-dedupe ledger, 933 offsite-ATS listings reclaimed as dispatchable jobs, 258 unresolved
-screening questions promoted to a triage queue — and zero duplicate records on re-import.
+dedupe ledger, 1,157 employer-ATS listings reclaimed from the overflow queue (831 on a
+supported ATS: Greenhouse 385, Ashby 378, Lever 68), 258 unresolved screening questions
+promoted to a triage queue — and zero duplicate records on re-import.
 
 The answer engine covers **24.8%** of the real 848-question corpus from the imported bank,
 rising to **34.0%** once profile facts are confirmed. The trap detector catches both
 anti-automation honeypots in that corpus with **zero false positives**. See
 [`docs/ANSWER_COVERAGE.md`](docs/ANSWER_COVERAGE.md).
+
+Job ordering now follows the measured funnel: recency inside 72 hours, employer ATS over
+aggregators, fit as a filter rather than a ranker. See
+[`docs/RESEARCH_MASS_SUPPLY.md`](docs/RESEARCH_MASS_SUPPLY.md).
 
 ## Documents
 
