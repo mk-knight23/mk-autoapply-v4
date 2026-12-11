@@ -42,7 +42,10 @@ const csv = FIXTURES_PRESENT ? read('applications.csv') : '';
 const reasonQuestions = [...csv.matchAll(/"((?:unanswered_required_question|red_qualification_blocker):[^"]*)"/g)]
   .map((m) => m[1].replace(/^\w+:\s*/, '').trim())
   .filter(Boolean);
-const corpus = [...new Set([...reasonQuestions, ...Object.keys(readJson('unknown_questions.json'))])];
+const unknownQuestions = FIXTURES_PRESENT
+  ? (readJson('unknown_questions.json') as Record<string, unknown>)
+  : ({} as Record<string, unknown>);
+const corpus = [...new Set([...reasonQuestions, ...Object.keys(unknownQuestions)])];
 
 const run = (threshold = 0.85, facts: Map<string, string> = new Map()) => {
   const byTier = { 1: 0, 2: 0, 3: 0 };
