@@ -24,6 +24,17 @@ dist/
 data/*.json
 data/*.csv
 
+# Test fixtures containing real personal data (a real V2 ledger snapshot:
+# 1,918 applications, the answer bank, and a contact profile with email/phone).
+# See tests/fixtures/v2/README.md for the fixture contract and how to supply
+# your own. The golden test that consumes these is opt-in by design.
+tests/fixtures/v2/applications.csv
+tests/fixtures/v2/answers.json
+tests/fixtures/v2/profile.json
+tests/fixtures/v2/queue_state.json
+tests/fixtures/v2/unknown_questions.json
+tests/fixtures/v2/queue/
+
 # OS / editor
 .DS_Store
 .idea/
