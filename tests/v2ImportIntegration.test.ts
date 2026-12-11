@@ -6,7 +6,7 @@
  * break: V4 must not re-apply to a job V2 already submitted.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createDb, getMeta, storeCounts, type AutoApplyDB } from '@/core/database/db';
 import { importV2IntoDatabase, type V2RawInput } from '@/core/import/v2/importAll';
@@ -14,6 +14,12 @@ import { findDuplicate } from '@/core/dedupe/dedupe';
 import type { V2Profile } from '@/core/import/v2/profile';
 
 const FIX = join(import.meta.dirname, 'fixtures', 'v2');
+
+// The fixtures are a snapshot of a real V2 ledger and contain personal data, so
+// they are deliberately not committed (see fixtures/v2/README.md). Skip this
+// suite when the snapshot is absent — CI has no copy — instead of failing.
+const FIXTURES_PRESENT = existsSync(join(FIX, 'applications.csv'));
+const describeWithFixtures = FIXTURES_PRESENT ? describe : describe.skip;
 const read = (rel: string) => readFileSync(join(FIX, rel), 'utf8');
 const readJson = (rel: string) => JSON.parse(read(rel));
 
@@ -41,7 +47,7 @@ afterEach(async () => {
   await db.delete();
 });
 
-describe('V2 → IndexedDB migration', () => {
+describeWithFixtures('V2 → IndexedDB migration', () => {
   it('lands the whole ledger and reports honest counts', async () => {
     const report = await importV2IntoDatabase(db, input());
 

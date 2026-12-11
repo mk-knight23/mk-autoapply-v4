@@ -32,10 +32,11 @@ jobs:
         run: npm run compile
 
       - name: Test
-        # tests/v2Golden.test.ts replays a real V2 ledger that contains personal
-        # data and is therefore not in this repository. It is opt-in: see
-        # tests/fixtures/v2/README.md. Everything else runs on synthetic data.
-        run: npx vitest run --exclude tests/v2Golden.test.ts
+        # The two V2 suites read a real ledger snapshot that contains personal
+        # data and is therefore not committed (see tests/fixtures/v2/README.md).
+        # They detect its absence and self-skip; everything else runs on
+        # synthetic data, so CI exercises the full suite with no exclusions.
+        run: npm test
 
       - name: Build extension
         run: npm run build

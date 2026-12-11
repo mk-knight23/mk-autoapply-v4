@@ -13,7 +13,7 @@
  * "learn" it, never send it to an AI tier.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { detectQuestionTrap, detectHiddenFieldTrap } from '@/core/intelligence/trapDetector';
 
@@ -159,17 +159,30 @@ describe('detectHiddenFieldTrap', () => {
  * captured. A detector that fires on legitimate questions is worse than useless —
  * it silently refuses work. Exactly one question in the corpus should trip it.
  */
-describe('detectQuestionTrap against the real V2 corpus', () => {
+// The fixtures are a real V2 ledger snapshot containing personal data and are
+// deliberately not committed (see fixtures/v2/README.md). Skip this corpus
+// suite when the snapshot is absent (CI) instead of crashing.
+const FIXTURES_PRESENT = existsSync(
+  join(import.meta.dirname, 'fixtures', 'v2', 'applications.csv'),
+);
+const describeWithFixtures = FIXTURES_PRESENT ? describe : describe.skip;
+
+describeWithFixtures('detectQuestionTrap against the real V2 corpus', () => {
   const FIX = join(import.meta.dirname, 'fixtures', 'v2');
-  const bank = JSON.parse(readFileSync(join(FIX, 'answers.json'), 'utf8')) as Record<string, string>;
-  const unknowns = JSON.parse(
-    readFileSync(join(FIX, 'unknown_questions.json'), 'utf8'),
-  ) as Record<string, string>;
+  // Guard every read: the snapshot is absent in CI (see fixtures/v2/README.md)
+  // and a suite callback is still evaluated while collecting, even when skipped.
+  const HAVE = existsSync(join(FIX, 'applications.csv'));
+  const bank = HAVE
+    ? (JSON.parse(readFileSync(join(FIX, 'answers.json'), 'utf8')) as Record<string, string>)
+    : ({} as Record<string, string>);
+  const unknowns = HAVE
+    ? (JSON.parse(readFileSync(join(FIX, 'unknown_questions.json'), 'utf8')) as Record<string, string>)
+    : ({} as Record<string, string>);
 
   // The honeypot was never captured as an "unknown question" — it arrived as a
   // skip reason on the ledger. Pull the question text out of the reasons too, so
   // the corpus covers what actually reached a live form.
-  const csv = readFileSync(join(FIX, 'applications.csv'), 'utf8');
+  const csv = HAVE ? readFileSync(join(FIX, 'applications.csv'), 'utf8') : '';
   const reasonQuestions = [...csv.matchAll(/"((?:unanswered_required_question|red_qualification_blocker):[^"]*)"/g)]
     .map((m) => m[1].replace(/^\w+:\s*/, '').trim())
     .filter(Boolean);

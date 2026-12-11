@@ -10,7 +10,7 @@
  * To refresh: copy the V2 files into tests/fixtures/v2 and recompute.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseCsvWithHeader } from '@/core/import/csv';
 import { importV2Applications } from '@/core/import/v2/applications';
@@ -19,10 +19,17 @@ import { importV2Profile } from '@/core/import/v2/profile';
 import { importV2Queues, importV2QueueState, parseJsonl } from '@/core/import/v2/queue';
 
 const FIX = join(import.meta.dirname, 'fixtures', 'v2');
+
+// The fixtures are a date-stamped copy of a real V2 ledger and contain personal
+// data, so they are deliberately not committed (see fixtures/v2/README.md).
+// Skip this suite when the snapshot is absent — CI has no copy — instead of
+// failing; run it locally against your own ledger.
+const FIXTURES_PRESENT = existsSync(join(FIX, 'applications.csv'));
+const describeWithFixtures = FIXTURES_PRESENT ? describe : describe.skip;
 const read = (rel: string) => readFileSync(join(FIX, rel), 'utf8');
 const readJson = (rel: string): Record<string, unknown> => JSON.parse(read(rel));
 
-describe('V2 golden import', () => {
+describeWithFixtures('V2 golden import', () => {
   it('parses every ledger row including multi-line quoted reasons', () => {
     const table = parseCsvWithHeader(read('applications.csv'));
     expect(table.rows).toHaveLength(10017);

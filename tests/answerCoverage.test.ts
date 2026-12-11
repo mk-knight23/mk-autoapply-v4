@@ -7,7 +7,7 @@
  * profile facts yet), so it reflects the answer bank alone — the worst case.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { answerQuestion, type AnswerBankEntry } from '@/core/intelligence/answerEngine';
 import { importV2Answers } from '@/core/import/v2/answers';
@@ -17,7 +17,16 @@ const FIX = join(import.meta.dirname, 'fixtures', 'v2');
 const read = (rel: string) => readFileSync(join(FIX, rel), 'utf8');
 const readJson = (rel: string) => JSON.parse(read(rel)) as Record<string, unknown>;
 
-const bankRaw = importV2Answers(readJson('answers.json'), readJson('unknown_questions.json'));
+// The fixtures are a snapshot of a real V2 ledger and contain personal data, so
+// they are deliberately not committed (see fixtures/v2/README.md). When the
+// snapshot is absent (CI), fall back to empty values and skip the suite below
+// rather than crashing at module load.
+const FIXTURES_PRESENT = existsSync(join(FIX, 'applications.csv'));
+const describeWithFixtures = FIXTURES_PRESENT ? describe : describe.skip;
+
+const bankRaw = FIXTURES_PRESENT
+  ? importV2Answers(readJson('answers.json'), readJson('unknown_questions.json'))
+  : ({ answers: [] } as unknown as ReturnType<typeof importV2Answers>);
 
 const bank: AnswerBankEntry[] = bankRaw.answers.map((a) => ({
   id: a.id,
@@ -29,7 +38,7 @@ const bank: AnswerBankEntry[] = bankRaw.answers.map((a) => ({
 }));
 
 /** Distinct questions that actually reached a live form, from the ledger. */
-const csv = read('applications.csv');
+const csv = FIXTURES_PRESENT ? read('applications.csv') : '';
 const reasonQuestions = [...csv.matchAll(/"((?:unanswered_required_question|red_qualification_blocker):[^"]*)"/g)]
   .map((m) => m[1].replace(/^\w+:\s*/, '').trim())
   .filter(Boolean);
@@ -68,7 +77,7 @@ const CONFIRMED_FACTS = new Map<string, string>([
   ['education.institution', 'M.S. Bidve Engineering College, Latur'],
 ]);
 
-describe('answer coverage on the real corpus', () => {
+describeWithFixtures('answer coverage on the real corpus', () => {
   it('reports coverage (bank only, no verified facts)', () => {
     const r = run();
     const answered = r.byTier[1] + r.byTier[2] + r.byTier[3];
