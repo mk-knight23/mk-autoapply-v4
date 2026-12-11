@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run compile
+
+      - name: Test
+        # tests/v2Golden.test.ts replays a real V2 ledger that contains personal
+        # data and is therefore not in this repository. It is opt-in: see
+        # tests/fixtures/v2/README.md. Everything else runs on synthetic data.
+        run: npx vitest run --exclude tests/v2Golden.test.ts
+
+      - name: Build extension
+        run: npm run build
