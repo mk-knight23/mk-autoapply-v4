@@ -1,3 +1,5 @@
+![mk-autoapply-v4 — project banner](assets/banner.svg)
+
 # MK AutoApply V4
 
 Chrome-native job discovery and application system. Manifest V3, TypeScript, React 19,
